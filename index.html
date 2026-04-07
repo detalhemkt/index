@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detalhe MKT · Matheus</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   BASE & TOKENS
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --transition: 0.18s cubic-bezier(.4,0,.2,1);
+}
+
+/* MATHEUS THEME */
+body[data-user="matheus"] {
+  --accent: #2563EB;
+  --accent-light: #DBEAFE;
+  --accent-mid: #93C5FD;
+  --accent-dark: #1D4ED8;
+  --accent-text: #1E40AF;
+  --bg: #F8FAFF;
+  --bg-card: #FFFFFF;
+  --bg-surface: #F1F5FD;
+  --bg-hover: #EFF6FF;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #94A3B8;
+  --border: rgba(37,99,235,0.12);
+  --border-strong: rgba(37,99,235,0.25);
+  --shadow: 0 1px 3px rgba(37,99,235,0.08), 0 1px 2px rgba(37,99,235,0.06);
+  --shadow-md: 0 4px 16px rgba(37,99,235,0.12);
+  --cat-post-bg: #DBEAFE; --cat-post-border: #2563EB; --cat-post-text: #1E40AF;
+  --cat-urgent-bg: #FEE2E2; --cat-urgent-border: #EF4444; --cat-urgent-text: #991B1B;
+  --cat-personal-bg: #D1FAE5; --cat-personal-border: #10B981; --cat-personal-text: #065F46;
+}
+
+/* NAYARA THEME */
+body[data-user="nayara"] {
+  --accent: #A855F7;
+  --accent-light: #F3E8FF;
+  --accent-mid: #D8B4FE;
+  --accent-dark: #7C3AED;
+  --accent-text: #6B21A8;
+  --bg: #FDF8FF;
+  --bg-card: #FFFFFF;
+  --bg-surface: #F9F0FF;
+  --bg-hover: #FAF5FF;
+  --text-primary: #1E0836;
+  --text-secondary: #6B4F8A;
+  --text-tertiary: #B09CC8;
+  --border: rgba(168,85,247,0.12);
+  --border-strong: rgba(168,85,247,0.28);
+  --shadow: 0 1px 3px rgba(168,85,247,0.08), 0 1px 2px rgba(168,85,247,0.06);
+  --shadow-md: 0 4px 16px rgba(168,85,247,0.14);
+  --cat-post-bg: #F3E8FF; --cat-post-border: #A855F7; --cat-post-text: #6B21A8;
+  --cat-urgent-bg: #FEE2E2; --cat-urgent-border: #EF4444; --cat-urgent-text: #991B1B;
+  --cat-personal-bg: #FCE7F3; --cat-personal-border: #EC4899; --cat-personal-text: #831843;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════════════ */
+#profile-screen {
+  position: fixed; inset: 0;
+  background: #08060F;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 1000;
+  gap: 48px;
+}
+#profile-screen.hide {
+  animation: fadeOut 0.4s forwards;
+}
+@keyframes fadeOut { to { opacity: 0; pointer-events: none; } }
+
+.profile-logo {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffffff60;
+}
+
+.profile-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff90;
+  letter-spacing: 0.5px;
+}
+
+.profiles-grid {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.profile-card:hover { transform: scale(1.06); }
+.profile-card:hover .profile-avatar { box-shadow: 0 0 0 3px var(--p-color, #fff); }
+.profile-card:hover .profile-name { color: #fff; }
+
+.profile-avatar {
+  width: 96px; height: 96px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  transition: box-shadow 0.2s;
+}
+
+.profile-avatar.mat {
+  background: linear-gradient(135deg, #1D4ED8, #3B82F6);
+  color: white;
+  --p-color: #60A5FA;
+}
+.profile-avatar.nay {
+  background: linear-gradient(135deg, #7C3AED, #C084FC);
+  color: white;
+  --p-color: #C084FC;
+}
+
+.profile-name {
+  font-size: 14px;
+  color: #ffffff70;
+  font-weight: 500;
+  transition: color 0.2s;
+  letter-spacing: 0.3px;
+}
+
+/* ═══════════════════════════════════════════
+   APP LAYOUT
+═══════════════════════════════════════════ */
+#app { display: none; min-height: 100vh; }
+#app.visible { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* TOPBAR */
+.topbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 58px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.topbar-brand {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.greeting {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.greeting-emoji { animation: wink 3s infinite; display: inline-block; }
+@keyframes wink {
+  0%,90%,100% { transform: scale(1); }
+  95% { transform: scaleY(0.2); }
+}
+
+.topbar-tabs {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: all var(--transition);
+  font-weight: 500;
+}
+.tab-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
+.tab-btn.on {
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.profile-switch-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: all var(--transition);
+  font-weight: 500;
+}
+.profile-switch-btn:hover { background: var(--accent-light); color: var(--accent-text); }
+
+.profile-dot {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.panel { display: none; }
+.panel.on { display: block; }
+
+/* ═══════════════════════════════════════════
+   CARDS & COMMON
+═══════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  font-weight: 500;
+}
+.btn:hover { background: var(--bg-surface); }
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+
+.input-base {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  transition: border-color var(--transition);
+  outline: none;
+  width: 100%;
+}
+.input-base:focus { border-color: var(--accent); background: var(--bg-card); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+.stat-box-n { font-size: 22px; font-weight: 600; color: var(--accent); line-height: 1; }
+.stat-box-l { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+/* NAV CONTROLS */
+.nav-controls {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.nav-arrow {
+  width: 30px; height: 30px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.nav-arrow:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+.nav-label { font-weight: 600; font-size: 14px; min-width: 160px; text-align: center; }
+
+/* ═══════════════════════════════════════════
+   CALENDAR
+═══════════════════════════════════════════ */
+.cal-legend {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+}
+.leg {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--text-secondary);
+}
+.leg-dot {
+  width: 9px; height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dow-header {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 3px;
+  margin-bottom: 3px;
+}
+.dow-h {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  padding: 4px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 3px;
+}
+
+.cal-cell {
+  min-height: 90px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 5px 4px;
+  transition: border-color var(--transition);
+  position: relative;
+}
+.cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+.cal-cell.is-today { border-color: var(--accent); border-width: 1.5px; }
+.cal-cell.is-weekend { background: var(--bg-surface); }
+.cal-cell.has-holiday { border-color: #F59E0B; }
+.cal-cell.drag-over { background: var(--accent-light); border-color: var(--accent); }
+
+.d-num {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 3px;
+}
+.d-num-val { font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+.d-num-val.today {
+  background: var(--accent);
+  color: white;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.d-star { font-size: 9px; color: #F59E0B; cursor: pointer; line-height: 1; }
+.holiday-tag {
+  font-size: 8px; color: #92400E;
+  background: #FEF3C7; border: 0.5px solid #F59E0B;
+  border-radius: 3px; padding: 1px 4px;
+  margin-bottom: 2px; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+
+.cal-chip {
+  font-size: 9px; padding: 2px 5px;
+  border-radius: 4px; border: 0.5px solid;
+  display: flex; align-items: center; gap: 3px;
+  margin-bottom: 2px; cursor: pointer;
+  transition: opacity var(--transition);
+  min-width: 0;
+}
+.cal-chip:hover { opacity: 0.75; }
+.cal-chip-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-chip-del { flex-shrink: 0; opacity: .4; font-size: 9px; }
+.cal-chip-del:hover { opacity: 1; }
+.chip-shared { color: var(--accent); font-size: 8px; flex-shrink: 0; }
+
+.task-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+.task-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.task-dot:hover { transform: scale(1.4); }
+
+.add-cal-btn {
+  width: 100%; font-size: 9px; color: var(--text-tertiary);
+  border: 1px dashed var(--border); border-radius: 4px;
+  padding: 2px 0; background: transparent; cursor: pointer;
+  margin-top: 2px; text-align: center;
+  transition: all var(--transition);
+}
+.add-cal-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ═══════════════════════════════════════════
+   AFAZERES
+═══════════════════════════════════════════ */
+.flow-day {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.flow-day-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.flow-day-name { font-weight: 600; font-size: 13px; font-family: var(--font-display); }
+.flow-day-date { font-size: 11px; color: var(--text-secondary); }
+.flow-holiday-pill {
+  font-size: 10px; background: #FEF3C7; color: #92400E;
+  border: 0.5px solid #F59E0B; border-radius: 4px; padding: 1px 6px;
+}
+.progress-badge {
+  font-size: 10px; color: var(--text-tertiary);
+  margin-left: auto;
+}
+.flow-posts-row {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  padding: 8px 14px 0;
+}
+.flow-post-pill {
+  font-size: 9px; padding: 2px 6px;
+  border-radius: 4px; border: 0.5px solid;
+}
+.flow-tasks-list {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 14px;
+}
+.task-row {
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--accent);
+  transition: all var(--transition);
+  position: relative;
+}
+.task-row:hover { background: var(--bg-hover); }
+.task-cb {
+  width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px;
+  cursor: pointer; accent-color: var(--accent);
+}
+.task-color-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 3px; cursor: pointer;
+  border: 1.5px solid rgba(0,0,0,.15);
+  transition: transform .1s;
+  position: relative;
+}
+.task-color-dot:hover { transform: scale(1.3); }
+.task-ta {
+  flex: 1; font-size: 12px; color: var(--text-secondary);
+  outline: none; border: none; background: transparent;
+  resize: none; font-family: var(--font-body); padding: 0;
+  line-height: 1.45; min-height: 17px; overflow: hidden;
+}
+.task-ta.done { text-decoration: line-through; color: var(--text-tertiary); }
+.task-shared-icon { font-size: 11px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+.task-del { flex-shrink: 0; font-size: 11px; color: var(--text-tertiary); cursor: pointer; padding: 0 2px; }
+.task-del:hover { color: #EF4444; }
+.color-pop {
+  position: absolute; top: 14px; left: 0;
+  background: var(--bg-card); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); padding: 6px; display: flex;
+  gap: 4px; z-index: 50; flex-wrap: wrap; width: 104px;
+  box-shadow: var(--shadow-md);
+}
+.cpop-sw {
+  width: 15px; height: 15px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid rgba(0,0,0,.1); transition: transform .1s;
+}
+.cpop-sw:hover { transform: scale(1.25); }
+.add-task-row {
+  display: flex; gap: 6px; padding: 0 14px 10px;
+}
+.add-task-input {
+  flex: 1; font-size: 12px; padding: 6px 10px;
+  border-radius: var(--radius-md); border: 1px dashed var(--border-strong);
+  background: transparent; color: var(--text-primary); font-family: var(--font-body);
+  outline: none; transition: border-color var(--transition);
+}
+.add-task-input:focus { border-color: var(--accent); border-style: solid; }
+.add-task-btn {
+  padding: 6px 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong); background: transparent;
+  cursor: pointer; font-size: 12px; color: var(--text-secondary);
+  font-family: var(--font-body); transition: all var(--transition); flex-shrink: 0;
+}
+.add-task-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+/* CATEGORY BADGES */
+.cat-badge {
+  font-size: 9px; padding: 1px 6px; border-radius: 99px;
+  border: 0.5px solid; white-space: nowrap; font-weight: 500;
+}
+.cat-post { background: var(--cat-post-bg); border-color: var(--cat-post-border); color: var(--cat-post-text); }
+.cat-urgent { background: var(--cat-urgent-bg); border-color: var(--cat-urgent-border); color: var(--cat-urgent-text); }
+.cat-personal { background: var(--cat-personal-bg); border-color: var(--cat-personal-border); color: var(--cat-personal-text); }
+
+/* ═══════════════════════════════════════════
+   VENCIMENTOS
+═══════════════════════════════════════════ */
+.vnc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.vnc-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none;
+}
+.vnc-bar { width: 4px; height: 26px; border-radius: 2px; flex-shrink: 0; }
+.vnc-name { font-weight: 600; font-size: 13px; flex: 1; font-family: var(--font-display); }
+.vnc-toggle { font-size: 11px; color: var(--text-tertiary); }
+
+.vnc-summary {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.vnc-pill {
+  font-size: 10px; padding: 1px 8px; border-radius: 99px; border: 0.5px solid;
+}
+.pill-ok { background: #D1FAE5; color: #065F46; border-color: #10B981; }
+.pill-no { background: #F1F5F9; color: #64748B; border-color: #CBD5E1; }
+.pill-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+
+.vnc-table-wrap { overflow-x: auto; }
+.vnc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.vnc-table th {
+  font-size: 10px; font-weight: 600; color: var(--text-secondary);
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+  text-align: left; white-space: nowrap;
+  background: var(--bg-surface); text-transform: uppercase; letter-spacing: 0.5px;
+}
+.vnc-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.vnc-table tr:last-child td { border-bottom: none; }
+.vnc-table tr:hover td { background: var(--bg-hover); }
+.vnc-month { font-size: 12px; font-weight: 500; }
+.vnc-date-inp {
+  font-size: 11px; padding: 3px 6px; border-radius: 5px;
+  border: 1px solid var(--border-strong); background: var(--bg-surface);
+  color: var(--text-primary); font-family: var(--font-body); width: 120px;
+  outline: none;
+}
+.vnc-date-inp:focus { border-color: var(--accent); }
+.vnc-cb { width: 13px; height: 13px; cursor: pointer; accent-color: var(--accent); }
+.vnc-cb-label { display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+.vnc-obs {
+  font-size: 11px; padding: 3px 6px; border-radius: 5px;
+  border: 1px solid var(--border-strong); background: var(--bg-surface);
+  color: var(--text-primary); font-family: var(--font-body); width: 100%; min-width: 80px;
+  outline: none;
+}
+.vnc-obs:focus { border-color: var(--accent); }
+
+/* ═══════════════════════════════════════════
+   CLIENTES
+═══════════════════════════════════════════ */
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.client-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  transition: box-shadow var(--transition);
+}
+.client-card:hover { box-shadow: var(--shadow-md); }
+.client-color-bar { width: 4px; height: 40px; border-radius: 2px; flex-shrink: 0; }
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.client-freq { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.client-del {
+  flex-shrink: 0; font-size: 13px; color: var(--text-tertiary);
+  cursor: pointer; padding: 3px 6px; border-radius: 5px;
+  border: 1px solid transparent; transition: all var(--transition);
+}
+.client-del:hover { color: #EF4444; border-color: #FCA5A5; background: #FEF2F2; }
+
+.add-client-card {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.add-client-card-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; font-family: var(--font-display); }
+.add-client-form {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;
+}
+.add-client-form input, .add-client-form select {
+  padding: 7px 10px; font-size: 12px;
+  border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+  background: var(--bg-card); color: var(--text-primary); font-family: var(--font-body);
+  outline: none;
+}
+.add-client-form input { flex: 1; min-width: 120px; }
+.swatch-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.swatch {
+  width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all .1s;
+}
+.swatch.sel { border-color: var(--text-primary); transform: scale(1.15); }
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fadeIn .2s;
+}
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  width: 100%; max-width: 280px;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  animation: slideUp .2s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from { transform: translateY(12px); opacity: 0; } }
+.modal-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; font-family: var(--font-display); }
+.modal-list { display: flex; flex-direction: column; gap: 4px; }
+.modal-item-btn {
+  padding: 8px 10px; border-radius: var(--radius-md);
+  border: 1px solid; text-align: left; cursor: pointer;
+  font-size: 12px; font-family: var(--font-body);
+  background: transparent; width: 100%; transition: opacity .15s;
+  font-weight: 500;
+}
+.modal-item-btn:hover { opacity: .75; }
+.modal-cancel {
+  width: 100%; margin-top: 8px; padding: 8px;
+  border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: transparent; cursor: pointer; font-size: 12px;
+  color: var(--text-secondary); font-family: var(--font-body);
+}
+
+/* ADD TASK MODAL */
+.modal-form { display: flex; flex-direction: column; gap: 10px; }
+.modal-form label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.modal-form-group { display: flex; flex-direction: column; gap: 4px; }
+.share-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border); }
+.share-row input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.share-row label { font-size: 12px; color: var(--text-secondary); cursor: pointer; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+/* ═══════════════════════════════════════════
+   RELATORIOS
+═══════════════════════════════════════════ */
+.report-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.report-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.chart-card-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.report-history { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.report-history-title { padding: 12px 16px; font-weight: 600; font-size: 13px; background: var(--bg-surface); border-bottom: 1px solid var(--border); font-family: var(--font-display); }
+.report-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.report-row:last-child { border-bottom: none; }
+.report-row:hover { background: var(--bg-hover); }
+
+/* FLUXO DICAS */
+.tip-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.tip-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+  background: var(--accent-light);
+}
+.tip-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.tip-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.day-routine-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.dr-col { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px; }
+.dr-day { font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.dr-item { font-size: 10px; color: var(--text-secondary); padding: 3px 0; border-bottom: 1px solid var(--border); line-height: 1.4; }
+.dr-item:last-child { border-bottom: none; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 700px) {
+  .main-content { padding: 12px; }
+  .topbar { padding: 0 12px; height: 52px; gap: 10px; }
+  .topbar-brand { font-size: 13px; }
+  .greeting { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .day-routine-grid { grid-template-columns: repeat(2, 1fr); }
+  .profiles-grid { flex-direction: column; gap: 24px; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .clients-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PROFILE SCREEN
+═══════════════════════════════════════════ -->
+<div id="profile-screen">
+  <div class="profile-logo">Detalhe MKT</div>
+  <div class="profile-title">Quem está usando?</div>
+  <div class="profiles-grid">
+    <div class="profile-card" onclick="selectUser('matheus')">
+      <div class="profile-avatar mat">M</div>
+      <div class="profile-name">Matheus</div>
+    </div>
+    <div class="profile-card" onclick="selectUser('nayara')">
+      <div class="profile-avatar nay">N</div>
+      <div class="profile-name">Nayara</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">Detalhe MKT</div>
+    <div class="greeting">
+      <span class="greeting-emoji" id="greeting-emoji">👋</span>
+      <span id="greeting-text">Olá!</span>
+    </div>
+    <div class="topbar-tabs">
+      <button class="tab-btn on" onclick="switchTab('cal',this)">Calendário</button>
+      <button class="tab-btn" onclick="switchTab('flow',this)">Afazeres</button>
+      <button class="tab-btn" onclick="switchTab('vnc',this)">Vencimentos</button>
+      <button class="tab-btn" onclick="switchTab('clients',this)">Clientes</button>
+      <button class="tab-btn" onclick="switchTab('reports',this)">Relatórios</button>
+      <button class="tab-btn" onclick="switchTab('dicas',this)">Fluxo de trabalho</button>
+    </div>
+    <button class="profile-switch-btn" onclick="switchProfile()">
+      <div class="profile-dot" id="profile-dot" style="background:#2563EB">M</div>
+      <span id="profile-switch-label">Trocar perfil</span>
+    </button>
+  </div>
+
+  <div class="main-content">
+    <!-- CALENDAR -->
+    <div id="tab-cal" class="panel on">
+      <div class="section-header">
+        <div class="nav-controls">
+          <button class="nav-arrow" onclick="chMonth(-1)">&#8592;</button>
+          <div class="nav-label" id="cal-label"></div>
+          <button class="nav-arrow" onclick="chMonth(1)">&#8594;</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="cal-stats"></div>
+      <div class="cal-legend" id="cal-legend"></div>
+      <div class="dow-header">
+        <div class="dow-h">Dom</div><div class="dow-h">Seg</div><div class="dow-h">Ter</div>
+        <div class="dow-h">Qua</div><div class="dow-h">Qui</div><div class="dow-h">Sex</div><div class="dow-h">Sáb</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div id="cal-modal"></div>
+    </div>
+
+    <!-- AFAZERES -->
+    <div id="tab-flow" class="panel">
+      <div class="nav-controls" style="margin-bottom:16px">
+        <button class="nav-arrow" onclick="chWeek(-1)">&#8592;</button>
+        <div class="nav-label" id="flow-label"></div>
+        <button class="nav-arrow" onclick="chWeek(1)">&#8594;</button>
+      </div>
+      <div id="flow-days"></div>
+      <div id="flow-modal"></div>
+    </div>
+
+    <!-- VENCIMENTOS -->
+    <div id="tab-vnc" class="panel">
+      <div class="nav-controls" style="margin-bottom:16px">
+        <button class="nav-arrow" onclick="chYear(-1)">&#8592;</button>
+        <div class="nav-label" id="vnc-year-label" style="min-width:80px"></div>
+        <button class="nav-arrow" onclick="chYear(1)">&#8594;</button>
+      </div>
+      <div id="vnc-body"></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div id="tab-clients" class="panel">
+      <div class="clients-grid" id="clients-grid"></div>
+      <div class="add-client-card">
+        <div class="add-client-card-title">Adicionar cliente</div>
+        <div class="add-client-form">
+          <input id="nc-name" placeholder="Nome do cliente" maxlength="32">
+          <select id="nc-freq">
+            <option value="1 post/sem">1 post/semana</option>
+            <option value="2 posts/sem">2 posts/semana</option>
+            <option value="Alta demanda">Alta demanda</option>
+          </select>
+          <div class="swatch-row" id="nc-swatches"></div>
+          <button class="btn btn-primary" onclick="addClient()">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATORIOS -->
+    <div id="tab-reports" class="panel">
+      <div class="report-form">
+        <div class="section-title" style="margin-bottom:14px">Novo relatório</div>
+        <div class="report-form-grid">
+          <div class="form-group">
+            <label class="form-label">Cliente</label>
+            <select class="input-base" id="rep-client" style="width:auto"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mês</label>
+            <select class="input-base" id="rep-month" style="width:auto">
+              <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+              <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+              <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+              <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ano</label>
+            <input class="input-base" type="number" id="rep-year" value="2026" min="2020" max="2035" style="width:auto">
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="form-group"><label class="form-label">Alcance</label><input class="input-base" type="number" id="m-alcance" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Impressões</label><input class="input-base" type="number" id="m-impressoes" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Seguidores</label><input class="input-base" type="number" id="m-seguidores" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Engajamento %</label><input class="input-base" type="number" id="m-engajamento" placeholder="0.0" step="0.1"></div>
+          <div class="form-group"><label class="form-label">Nº de posts</label><input class="input-base" type="number" id="m-posts" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Observações</label><input class="input-base" type="text" id="m-obs" placeholder="Notas..."></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="saveReport()">Salvar relatório</button>
+          <button class="btn" onclick="exportReport()">Exportar PDF</button>
+        </div>
+      </div>
+      <div class="charts-grid" id="rep-charts" style="display:none">
+        <div class="chart-card"><div class="chart-card-title">Alcance vs Impressões</div><canvas id="chart-reach" height="180"></canvas></div>
+        <div class="chart-card"><div class="chart-card-title">Engajamento (%)</div><canvas id="chart-eng" height="180"></canvas></div>
+      </div>
+      <div class="report-history" id="rep-history"></div>
+    </div>
+
+    <!-- FLUXO DICAS -->
+    <div id="tab-dicas" class="panel">
+      <div class="section-title" style="margin-bottom:16px">Princípios para social media de alta performance</div>
+      <div class="tip-card"><div class="tip-icon">🚀</div><div><div class="tip-title">Produza antes de precisar</div><div class="tip-desc">O maior erro do social media é criar no dia da postagem. Mantenha sempre 2 dias adiantados. Clientes que permitem lote (Auto Posto, Agilis, Meg) são aliados — adiante a semana inteira no fim de semana.</div></div></div>
+      <div class="tip-card"><div class="tip-icon">🧠</div><div><div class="tip-title">Um cliente por bloco de tempo</div><div class="tip-desc">Trocar de contexto a cada 10 minutos triplica o tempo gasto. Abra as referências, entre no universo do cliente, produza tudo de uma vez, depois feche. Deep work funciona para social media também.</div></div></div>
+      <div class="tip-card"><div class="tip-icon">📅</div><div><div class="tip-title">Calendário é lei, não sugestão</div><div class="tip-desc">Quando o post tem data e cliente definidos, ele deixa de ser decisão e vira tarefa. Decisões cansam. Tarefas são executadas. Preencha o calendário toda segunda de manhã.</div></div></div>
+      <div class="tip-card"><div class="tip-icon">💰</div><div><div class="tip-title">Controle vencimentos com 5 dias de antecedência</div><div class="tip-desc">Quando faltar 5 dias para o vencimento, já envie o relatório e abra o diálogo de renovação. Cobranças de última hora geram atrito e podem atrasar pagamentos.</div></div></div>
+      <div class="tip-card"><div class="tip-icon">🔥</div><div><div class="tip-title">Urgências têm protocolo próprio</div><div class="tip-desc">Câmara e vereadores geram demandas inesperadas. Registre como afazer com categoria "urgente" e trate antes de qualquer produção programada. Não misture urgência com rotina.</div></div></div>
+      <div class="section-title" style="margin:20px 0 12px">Rotina diária sugerida</div>
+      <div class="day-routine-grid">
+        <div class="dr-col"><div class="dr-day">Segunda</div><div class="dr-item">Checar agendamentos</div><div class="dr-item">Angelo + Câmara</div><div class="dr-item">Planejar semana</div></div>
+        <div class="dr-col"><div class="dr-day">Terça</div><div class="dr-item">Varanda</div><div class="dr-item">Juninho (1º post)</div><div class="dr-item">Revisar posts</div></div>
+        <div class="dr-col"><div class="dr-day">Quarta</div><div class="dr-item">Fabíola</div><div class="dr-item">Conferir lote</div><div class="dr-item">Ajustes rápidos</div></div>
+        <div class="dr-col"><div class="dr-day">Quinta</div><div class="dr-item">Juninho (2º post)</div><div class="dr-item">Checar Meg</div><div class="dr-item">Revisão geral</div></div>
+        <div class="dr-col"><div class="dr-day">Sexta</div><div class="dr-item">Batatinha + Rafael</div><div class="dr-item">Planejar lote</div><div class="dr-item">Checar vencimentos</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ── CONSTANTS ── */
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MONTHS_S = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const DAY_NAMES = ['Segunda','Terça','Quarta','Quinta','Sexta'];
+const COLOR_PALETTE = [
+  {id:'blue',  hex:'#2563EB',bg:'#DBEAFE',border:'#2563EB',text:'#1E40AF'},
+  {id:'violet',hex:'#7C3AED',bg:'#EDE9FE',border:'#7C3AED',text:'#4C1D95'},
+  {id:'rose',  hex:'#E11D48',bg:'#FFE4E6',border:'#E11D48',text:'#9F1239'},
+  {id:'pink',  hex:'#DB2777',bg:'#FCE7F3',border:'#DB2777',text:'#831843'},
+  {id:'amber', hex:'#D97706',bg:'#FEF3C7',border:'#D97706',text:'#92400E'},
+  {id:'teal',  hex:'#0D9488',bg:'#CCFBF1',border:'#0D9488',text:'#134E4A'},
+  {id:'green', hex:'#16A34A',bg:'#DCFCE7',border:'#16A34A',text:'#14532D'},
+  {id:'slate', hex:'#475569',bg:'#F1F5F9',border:'#475569',text:'#0F172A'},
+  {id:'coral', hex:'#EA580C',bg:'#FFEDD5',border:'#EA580C',text:'#7C2D12'},
+];
+const TASK_COLORS = [
+  {hex:'#2563EB',border:'#1D4ED8'},{hex:'#7C3AED',border:'#6D28D9'},
+  {hex:'#E11D48',border:'#BE123C'},{hex:'#D97706',border:'#B45309'},
+  {hex:'#0D9488',border:'#0F766E'},{hex:'#16A34A',border:'#15803D'},
+  {hex:'#475569',border:'#334155'},{hex:'#EA580C',border:'#C2410C'},
+];
+const DEFAULT_CLIENTS_MATHEUS = [
+  {id:'c1',name:'Angelo Chinês',colorId:'blue',freq:'1 post/sem'},
+  {id:'c2',name:'Juninho (1)',colorId:'blue',freq:'2 posts/sem'},
+  {id:'c3',name:'Juninho (2)',colorId:'blue',freq:'2 posts/sem'},
+  {id:'c4',name:'Câmara de Guarani',colorId:'rose',freq:'Alta demanda'},
+  {id:'c5',name:'Varanda',colorId:'green',freq:'1 post/sem'},
+  {id:'c6',name:'Fabíola Dominato',colorId:'amber',freq:'1 post/sem'},
+  {id:'c7',name:'Auto Posto',colorId:'pink',freq:'1 post/sem'},
+  {id:'c8',name:'Agilis Academia',colorId:'teal',freq:'1 post/sem'},
+  {id:'c9',name:'Meg Estofados',colorId:'violet',freq:'1 post/sem'},
+  {id:'c10',name:'Turma do Batatinha',colorId:'coral',freq:'1 post/sem'},
+  {id:'c11',name:'Rafael Carro',colorId:'slate',freq:'1 post/sem'},
+];
+const DEFAULT_CLIENTS_NAYARA = [
+  {id:'n1',name:'Cliente 1',colorId:'pink',freq:'1 post/sem'},
+];
+const CATS = [
+  {id:'post',label:'Post cliente',icon:'📌'},
+  {id:'urgent',label:'Urgente',icon:'🔴'},
+  {id:'personal',label:'Pessoal',icon:'⭐'},
+];
+
+/* ── STATE ── */
+let currentUser = null;
+let curMonth = new Date(); curMonth.setDate(1);
+let weekOffset = 0;
+let vncYear = new Date().getFullYear();
+let newClientColorId = 'blue';
+let openVnc = {};
+let dragData = null;
+let reportCharts = {};
+
+function dbKey(user) { return 'dmkt_' + user; }
+function loadDB(user) {
+  const raw = localStorage.getItem(dbKey(user));
+  if (raw) try { return JSON.parse(raw); } catch(e) {}
+  return {
+    clients: user === 'matheus' ? JSON.parse(JSON.stringify(DEFAULT_CLIENTS_MATHEUS)) : JSON.parse(JSON.stringify(DEFAULT_CLIENTS_NAYARA)),
+    posts: {}, tasks: {}, holidays: {}, vnc: {}, reports: []
+  };
+}
+function saveDB() {
+  if (!currentUser) return;
+  localStorage.setItem(dbKey(currentUser), JSON.stringify(DB));
+}
+
+// Shared tasks storage
+function sharedKey() { return 'dmkt_shared'; }
+function loadShared() { try { return JSON.parse(localStorage.getItem(sharedKey()) || '{}'); } catch(e) { return {}; } }
+function saveShared(shared) { localStorage.setItem(sharedKey(), JSON.stringify(shared)); }
+
+let DB = {};
+
+/* ── PROFILE ── */
+function selectUser(user) {
+  currentUser = user;
+  DB = loadDB(user);
+  document.body.setAttribute('data-user', user);
+  document.getElementById('profile-screen').classList.add('hide');
+  setTimeout(() => {
+    document.getElementById('profile-screen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    initApp();
+  }, 400);
+}
+function switchProfile() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('app').style.display = 'none';
+  const ps = document.getElementById('profile-screen');
+  ps.style.display = 'flex';
+  ps.classList.remove('hide');
+  ps.style.opacity = '1';
+  currentUser = null;
+}
+
+function initApp() {
+  updateGreeting();
+  setInterval(updateGreeting, 60000);
+  const isDot = document.getElementById('profile-dot');
+  const label = document.getElementById('profile-switch-label');
+  if (currentUser === 'matheus') {
+    isDot.style.background = '#2563EB'; isDot.textContent = 'M';
+    label.textContent = 'Trocar perfil';
+  } else {
+    isDot.style.background = '#A855F7'; isDot.textContent = 'N';
+    label.textContent = 'Trocar perfil';
+  }
+  newClientColorId = 'blue';
+  renderAll();
+  buildReportClientSelect();
+  window.addEventListener('storage', e => {
+    if (e.key === sharedKey()) renderAll();
+    if (e.key === dbKey(currentUser)) { DB = loadDB(currentUser); renderAll(); }
+  });
+}
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  let greeting, emoji;
+  if (h >= 5 && h < 12) { greeting = 'Bom dia'; emoji = '☀️'; }
+  else if (h >= 12 && h < 18) { greeting = 'Boa tarde'; emoji = '🌤️'; }
+  else { greeting = 'Boa noite'; emoji = '🌙'; }
+  const name = currentUser === 'matheus' ? 'Matheus' : 'Nayara';
+  document.getElementById('greeting-emoji').textContent = emoji;
+  document.getElementById('greeting-text').textContent = `${greeting}, ${name}! Vamos trabalhar?`;
+}
+
+function renderAll() {
+  renderCal();
+  buildReportClientSelect();
+}
+
+/* ── TABS ── */
+function switchTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  el.classList.add('on');
+  if (id === 'cal') renderCal();
+  else if (id === 'flow') { weekOffset = getWeekOffsetForDate(new Date()); renderFlow(); }
+  else if (id === 'vnc') renderVnc();
+  else if (id === 'clients') renderClients();
+  else if (id === 'reports') { renderReportHistory(); buildReportClientSelect(); }
+}
+
+/* ── HELPERS ── */
+function getColor(id) { return COLOR_PALETTE.find(c => c.id === id) || COLOR_PALETTE[0]; }
+function dkey(y, m, d) { return y + '-' + m + '-' + d; }
+function fwkey(date) { return 'fw-' + date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate(); }
+function vkey(cid, y, m) { return cid + '-' + y + '-' + m; }
+function getWeekStart(offset) {
+  const now = new Date(); const dow = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1) + offset * 7);
+  return mon;
+}
+function getWeekOffsetForDate(date) {
+  const now = new Date(); const dow = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
+  return Math.round((date - mon) / (7 * 86400000));
+}
+function scard(n, l) { return `<div class="stat-box"><div class="stat-box-n">${n}</div><div class="stat-box-l">${l}</div></div>`; }
+
+/* ── SHARED TASKS ── */
+function getSharedTasksForDate(dateKey) {
+  const shared = loadShared();
+  return Object.values(shared).filter(t => t.dateKey === dateKey && t.sharedWith === currentUser);
+}
+function getAllTasksForDate(fk, dk) {
+  const own = DB.tasks[fk] || [];
+  const shared = getSharedTasksForDate(dk);
+  return { own, shared };
+}
+
+/* ── CALENDAR ── */
+function chMonth(n) { curMonth = new Date(curMonth.getFullYear(), curMonth.getMonth() + n, 1); renderCal(); }
+
+function renderCal() {
+  const y = curMonth.getFullYear(), m = curMonth.getMonth();
+  document.getElementById('cal-label').textContent = MONTHS_PT[m] + ' ' + y;
+  const fd = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const td = new Date(); const isCur = td.getFullYear() === y && td.getMonth() === m;
+  let tot = 0, cset = new Set();
+  for (let d = 1; d <= days; d++) (DB.posts[dkey(y, m, d)] || []).forEach(p => { tot++; cset.add(p.clientId); });
+  document.getElementById('cal-stats').innerHTML =
+    scard(tot, 'posts planejados') + scard(cset.size, 'clientes com post') + scard(DB.clients.length, 'clientes') + scard(Math.ceil(days / 7), 'semanas');
+  const leg = document.getElementById('cal-legend'); leg.innerHTML = '';
+  DB.clients.forEach(c => {
+    const col = getColor(c.colorId);
+    leg.innerHTML += `<div class="leg"><div class="leg-dot" style="background:${col.bg};border:1px solid ${col.border}"></div>${c.name}</div>`;
+  });
+  leg.innerHTML += `<div class="leg"><div class="leg-dot" style="background:#FEF3C7;border:1px solid #F59E0B"></div>Comemorativa</div>`;
+  leg.innerHTML += `<div class="leg"><div style="font-size:12px">🔗</div>Compartilhado</div>`;
+  const grid = document.getElementById('cal-grid'); grid.innerHTML = '';
+  for (let i = 0; i < fd; i++) { const e = document.createElement('div'); e.className = 'cal-cell empty'; grid.appendChild(e); }
+  for (let d = 1; d <= days; d++) {
+    const k = dkey(y, m, d), dow = (fd + d - 1) % 7;
+    const isWE = dow === 0 || dow === 6, isToday = isCur && td.getDate() === d;
+    const hasHol = !!DB.holidays[k];
+    const fk = fwkey(new Date(y, m, d));
+    const { own: ownTasks, shared: sharedTasks } = getAllTasksForDate(fk, k);
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + (isToday ? ' is-today' : '') + (isWE ? ' is-weekend' : '') + (hasHol ? ' has-holiday' : '');
+    cell.setAttribute('draggable', false);
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drag-over'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+    cell.addEventListener('drop', e => { e.preventDefault(); cell.classList.remove('drag-over'); handleDrop(k, fk); });
+    const nr = document.createElement('div'); nr.className = 'd-num';
+    const ns = document.createElement('span');
+    ns.className = 'd-num-val' + (isToday ? ' today' : ''); ns.textContent = d;
+    const star = document.createElement('span'); star.className = 'd-star';
+    star.textContent = hasHol ? '★' : '☆'; star.title = 'Data comemorativa';
+    star.onclick = () => toggleHoliday(y, m, d);
+    nr.appendChild(ns); nr.appendChild(star); cell.appendChild(nr);
+    if (hasHol) {
+      const ht = document.createElement('span'); ht.className = 'holiday-tag';
+      ht.textContent = DB.holidays[k]; ht.onclick = () => editHoliday(y, m, d);
+      cell.appendChild(ht);
+    }
+    (DB.posts[k] || []).forEach((p, i) => {
+      const c = DB.clients.find(x => x.id === p.clientId); if (!c) return;
+      const col = getColor(c.colorId);
+      const chip = document.createElement('div'); chip.className = 'cal-chip';
+      chip.style.cssText = `background:${col.bg};border-color:${col.border};color:${col.text}`;
+      chip.setAttribute('draggable', true);
+      chip.addEventListener('dragstart', e => { dragData = { type: 'post', fromKey: k, idx: i, post: p }; e.stopPropagation(); });
+      chip.innerHTML = `<span class="cal-chip-name">${c.name}</span><span class="cal-chip-del" onclick="removePost('${k}',${i},event)">×</span>`;
+      cell.appendChild(chip);
+    });
+    const allTasks = [...ownTasks, ...sharedTasks.map(t => ({ ...t, _shared: true }))];
+    if (allTasks.length > 0) {
+      const dr = document.createElement('div'); dr.className = 'task-dots';
+      allTasks.slice(0, 5).forEach(t => {
+        const tc = TASK_COLORS[t.colorIdx || 0];
+        const dot = document.createElement('div'); dot.className = 'task-dot';
+        dot.style.background = tc.hex; dot.title = t.text + (t._shared ? ' (compartilhado)' : '');
+        dot.style.opacity = t.done ? '0.3' : '1';
+        dot.onclick = () => { weekOffset = getWeekOffsetForDate(new Date(y, m, d)); switchTab('flow', document.querySelectorAll('.tab-btn')[1]); renderFlow(); };
+        dr.appendChild(dot);
+      });
+      if (allTasks.length > 5) { const more = document.createElement('span'); more.style.cssText = 'font-size:8px;color:var(--text-tertiary)'; more.textContent = '+' + (allTasks.length - 5); dr.appendChild(more); }
+      cell.appendChild(dr);
+    }
+    const ab = document.createElement('button'); ab.className = 'add-cal-btn'; ab.textContent = '+ post';
+    ab.onclick = () => openPostModal(y, m, d); cell.appendChild(ab);
+    grid.appendChild(cell);
+  }
+  document.getElementById('cal-modal').innerHTML = '';
+}
+
+function handleDrop(toKey, toFk) {
+  if (!dragData) return;
+  if (dragData.type === 'post') {
+    if (!DB.posts[toKey]) DB.posts[toKey] = [];
+    DB.posts[toKey].push(dragData.post);
+    if (DB.posts[dragData.fromKey]) {
+      DB.posts[dragData.fromKey].splice(dragData.idx, 1);
+      if (!DB.posts[dragData.fromKey].length) delete DB.posts[dragData.fromKey];
+    }
+    saveDB(); renderCal();
+  } else if (dragData.type === 'task') {
+    const tasks = DB.tasks[dragData.fromFk] || [];
+    const task = tasks[dragData.idx];
+    if (!task) return;
+    tasks.splice(dragData.idx, 1);
+    DB.tasks[dragData.fromFk] = tasks;
+    if (!DB.tasks[toFk]) DB.tasks[toFk] = [];
+    DB.tasks[toFk].push(task);
+    saveDB(); renderCal();
+  }
+  dragData = null;
+}
+
+function toggleHoliday(y, m, d) {
+  const k = dkey(y, m, d);
+  if (DB.holidays[k]) { delete DB.holidays[k]; saveDB(); renderCal(); return; }
+  const name = prompt('Nome da data comemorativa:');
+  if (name && name.trim()) { DB.holidays[k] = name.trim(); saveDB(); }
+  renderCal();
+}
+function editHoliday(y, m, d) {
+  const k = dkey(y, m, d); const name = prompt('Editar:', DB.holidays[k] || '');
+  if (name === null) return;
+  if (name.trim()) DB.holidays[k] = name.trim(); else delete DB.holidays[k];
+  saveDB(); renderCal();
+}
+function openPostModal(y, m, d) {
+  const btns = DB.clients.map(c => {
+    const col = getColor(c.colorId);
+    return `<button class="modal-item-btn" style="background:${col.bg};border-color:${col.border};color:${col.text}" onclick="addPost('${dkey(y,m,d)}','${c.id}')">${c.name}</button>`;
+  }).join('');
+  document.getElementById('cal-modal').innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)this.remove()"><div class="modal-box"><div class="modal-title">Adicionar post — ${d}/${MONTHS_S[m]}</div><div class="modal-list">${btns}</div><button class="modal-cancel" onclick="document.getElementById('cal-modal').innerHTML=''">Cancelar</button></div></div>`;
+}
+function addPost(k, clientId) {
+  if (!DB.posts[k]) DB.posts[k] = [];
+  DB.posts[k].push({ clientId });
+  saveDB(); document.getElementById('cal-modal').innerHTML = ''; renderCal();
+}
+function removePost(k, i, ev) {
+  ev.stopPropagation();
+  if (DB.posts[k]) { DB.posts[k].splice(i, 1); if (!DB.posts[k].length) delete DB.posts[k]; }
+  saveDB(); renderCal();
+}
+
+/* ── AFAZERES ── */
+function chWeek(n) { weekOffset += n; renderFlow(); }
+
+function renderFlow() {
+  const ws = getWeekStart(weekOffset); const we = new Date(ws); we.setDate(ws.getDate() + 4);
+  const fmt = d => d.getDate() + '/' + (d.getMonth() + 1);
+  document.getElementById('flow-label').textContent = fmt(ws) + ' – ' + fmt(we);
+  const container = document.getElementById('flow-days'); container.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const day = new Date(ws); day.setDate(ws.getDate() + i);
+    const fk = fwkey(day); const dk = dkey(day.getFullYear(), day.getMonth(), day.getDate());
+    const { own: ownTasks, shared: sharedTasks } = getAllTasksForDate(fk, dk);
+    const posts = DB.posts[dk] || []; const holName = DB.holidays[dk] || '';
+    const block = document.createElement('div'); block.className = 'flow-day';
+    const done = ownTasks.filter(t => t.done).length; const total = ownTasks.length;
+    const progBadge = total > 0 ? `<span class="progress-badge">${done}/${total} feitos</span>` : '';
+    const holChip = holName ? `<span class="flow-holiday-pill">${holName}</span>` : '';
+    block.innerHTML = `<div class="flow-day-head"><span class="flow-day-name">${DAY_NAMES[i]}</span><span class="flow-day-date">${fmt(day)}</span>${holChip}${progBadge}</div>`;
+    if (posts.length > 0) {
+      const pr = document.createElement('div'); pr.className = 'flow-posts-row';
+      posts.forEach(p => {
+        const c = DB.clients.find(x => x.id === p.clientId); if (!c) return;
+        const col = getColor(c.colorId);
+        pr.innerHTML += `<span class="flow-post-pill" style="background:${col.bg};border-color:${col.border};color:${col.text}">${c.name}</span>`;
+      });
+      block.appendChild(pr);
+    }
+    const tl = document.createElement('div'); tl.className = 'flow-tasks-list'; tl.id = 'tl-' + fk;
+    block.appendChild(tl);
+    if (sharedTasks.length > 0) {
+      const sl = document.createElement('div'); sl.style.cssText = 'padding:0 14px 4px';
+      sl.innerHTML = '<div style="font-size:10px;color:var(--text-tertiary);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">🔗 Compartilhado com você</div>';
+      sharedTasks.forEach(t => {
+        const tc = TASK_COLORS[t.colorIdx || 0];
+        sl.innerHTML += `<div class="task-row" style="border-left-color:${tc.border};opacity:0.8"><span class="task-shared-icon">🔗</span><span class="task-ta" style="color:var(--text-secondary);${t.done?'text-decoration:line-through':''}">${t.text}</span></div>`;
+      });
+      block.appendChild(sl);
+    }
+    const addRow = document.createElement('div'); addRow.className = 'add-task-row';
+    addRow.innerHTML = `<input class="add-task-input" id="ti-${fk}" placeholder="Adicionar afazer..." onkeydown="if(event.key==='Enter')openAddTaskModal('${fk}','${dk}')"><button class="add-task-btn" onclick="openAddTaskModal('${fk}','${dk}')">+</button>`;
+    block.appendChild(addRow);
+    container.appendChild(block);
+    renderTaskList(fk, dk, ownTasks);
+  }
+}
+
+function renderTaskList(fk, dk, tasks) {
+  const c = document.getElementById('tl-' + fk); if (!c) return; c.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const tc = TASK_COLORS[t.colorIdx || 0];
+    const row = document.createElement('div'); row.className = 'task-row';
+    row.style.borderLeftColor = tc.border;
+    row.setAttribute('draggable', true);
+    row.addEventListener('dragstart', e => { dragData = { type: 'task', fromFk: fk, idx: i }; });
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'task-cb'; cb.checked = t.done || false;
+    cb.onchange = () => { tasks[i].done = cb.checked; DB.tasks[fk] = tasks; saveDB(); renderFlow(); renderCal(); };
+    const wrap = document.createElement('div'); wrap.style.position = 'relative'; wrap.style.display = 'inline-block';
+    const dot = document.createElement('div'); dot.className = 'task-color-dot'; dot.style.background = tc.hex;
+    dot.onclick = e => { e.stopPropagation(); showColorPop(fk, i, tasks, wrap); }; wrap.appendChild(dot);
+    const ta = document.createElement('textarea'); ta.className = 'task-ta' + (t.done ? ' done' : '');
+    ta.value = t.text; ta.rows = 1; ta.style.cssText = 'height:auto;min-height:17px;overflow:hidden';
+    setTimeout(() => { ta.style.height = ta.scrollHeight + 'px'; }, 0);
+    ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; tasks[i].text = ta.value; DB.tasks[fk] = tasks; saveDB(); };
+    if (t.shared) {
+      const si = document.createElement('span'); si.className = 'task-shared-icon'; si.title = 'Compartilhado'; si.textContent = '🔗'; row.appendChild(si);
+    }
+    const catBadge = t.cat ? `<span class="cat-badge cat-${t.cat}" style="flex-shrink:0">${CATS.find(x=>x.id===t.cat)?.icon||''}</span>` : '';
+    const del = document.createElement('span'); del.className = 'task-del'; del.textContent = '×';
+    del.onclick = () => { if (t.shared) unshareTask(t.shareId); tasks.splice(i, 1); DB.tasks[fk] = tasks; saveDB(); renderFlow(); renderCal(); };
+    row.appendChild(cb); row.appendChild(wrap);
+    if (t.cat) { const cb2 = document.createElement('span'); cb2.innerHTML = catBadge; row.appendChild(cb2.firstChild); }
+    row.appendChild(ta); row.appendChild(del);
+    c.appendChild(row);
+  });
+}
+
+function openAddTaskModal(fk, dk) {
+  const inp = document.getElementById('ti-' + fk);
+  const text = inp ? inp.value.trim() : '';
+  const otherUser = currentUser === 'matheus' ? 'Nayara' : 'Matheus';
+  document.getElementById('flow-modal').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this){this.remove();document.getElementById('flow-modal').innerHTML=''}">
+      <div class="modal-box">
+        <div class="modal-title">Novo afazer</div>
+        <div class="modal-form">
+          <div class="modal-form-group">
+            <label>Descrição</label>
+            <input class="input-base" id="mt-text" value="${text}" placeholder="O que precisa fazer?">
+          </div>
+          <div class="modal-form-group">
+            <label>Categoria</label>
+            <select class="input-base" id="mt-cat">
+              <option value="">Nenhuma</option>
+              ${CATS.map(cat => `<option value="${cat.id}">${cat.icon} ${cat.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="modal-form-group">
+            <label>Cor</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap" id="mt-colors">
+              ${TASK_COLORS.map((tc,i)=>`<div class="swatch${i===0?' sel':''}" style="background:${tc.hex};border-color:${tc.border}" onclick="selectTaskColor(this,${i})" data-idx="${i}"></div>`).join('')}
+            </div>
+          </div>
+          <div class="share-row">
+            <input type="checkbox" id="mt-share">
+            <label for="mt-share">Compartilhar com ${otherUser}</label>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" style="flex:1" onclick="submitAddTask('${fk}','${dk}')">Adicionar</button>
+            <button class="btn" onclick="document.getElementById('flow-modal').innerHTML=''">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  let selectedColorIdx = 0;
+  window.selectTaskColor = (el, idx) => {
+    document.querySelectorAll('#mt-colors .swatch').forEach(s => s.classList.remove('sel'));
+    el.classList.add('sel'); selectedColorIdx = idx;
+  };
+  window._selectedColorIdx = () => selectedColorIdx;
+  window._fkForModal = fk; window._dkForModal = dk;
+}
+
+function submitAddTask(fk, dk) {
+  const text = document.getElementById('mt-text')?.value?.trim();
+  if (!text) return;
+  const cat = document.getElementById('mt-cat')?.value || '';
+  const colorIdx = window._selectedColorIdx ? window._selectedColorIdx() : 0;
+  const share = document.getElementById('mt-share')?.checked;
+  if (!DB.tasks[fk]) DB.tasks[fk] = [];
+  const task = { text, done: false, colorIdx, cat };
+  let shareId = null;
+  if (share) {
+    shareId = 'share_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    task.shared = true; task.shareId = shareId;
+    const shared = loadShared();
+    const otherUser = currentUser === 'matheus' ? 'nayara' : 'matheus';
+    shared[shareId] = { text, colorIdx, cat, done: false, sharedBy: currentUser, sharedWith: otherUser, dateKey: dk, shareId };
+    saveShared(shared);
+  }
+  DB.tasks[fk].push(task);
+  saveDB();
+  const inp = document.getElementById('ti-' + fk); if (inp) inp.value = '';
+  document.getElementById('flow-modal').innerHTML = '';
+  renderFlow(); renderCal();
+}
+
+function unshareTask(shareId) {
+  if (!shareId) return;
+  const shared = loadShared();
+  delete shared[shareId];
+  saveShared(shared);
+}
+
+function showColorPop(fk, idx, tasks, anchor) {
+  document.querySelectorAll('.color-pop').forEach(p => p.remove());
+  const pop = document.createElement('div'); pop.className = 'color-pop';
+  TASK_COLORS.forEach((col, ci) => {
+    const sw = document.createElement('div'); sw.className = 'cpop-sw'; sw.style.background = col.hex;
+    sw.onclick = e => { e.stopPropagation(); tasks[idx].colorIdx = ci; DB.tasks[fk] = tasks; saveDB(); pop.remove(); renderTaskList(fk, null, tasks); };
+    pop.appendChild(sw);
+  });
+  anchor.appendChild(pop);
+  setTimeout(() => document.addEventListener('click', () => pop.remove(), { once: true }), 50);
+}
+
+/* ── VENCIMENTOS ── */
+function chYear(n) { vncYear += n; renderVnc(); }
+function renderVnc() {
+  document.getElementById('vnc-year-label').textContent = vncYear;
+  const body = document.getElementById('vnc-body'); body.innerHTML = '';
+  DB.clients.forEach(c => {
+    const col = getColor(c.colorId); const isOpen = openVnc[c.id] !== false;
+    const paidCount = Array.from({length:12},(_,m)=>DB.vnc[vkey(c.id,vncYear,m)]?.pago).filter(Boolean).length;
+    const card = document.createElement('div'); card.className = 'vnc-card';
+    const header = document.createElement('div'); header.className = 'vnc-header';
+    header.innerHTML = `<div class="vnc-bar" style="background:${col.hex}"></div><div class="vnc-name">${c.name}</div><div class="vnc-summary"><span class="vnc-pill pill-ok">${paidCount} pagos</span><span class="vnc-pill pill-no">${12-paidCount} pendentes</span></div><span class="vnc-toggle">${isOpen?'▲':'▼'}</span>`;
+    header.onclick = () => { openVnc[c.id] = !isOpen; renderVnc(); };
+    card.appendChild(header);
+    if (isOpen) {
+      const wrap = document.createElement('div'); wrap.className = 'vnc-table-wrap';
+      const table = document.createElement('table'); table.className = 'vnc-table';
+      table.innerHTML = '<thead><tr><th>Mês</th><th>Vencimento</th><th>Relatório</th><th>Pagamento</th><th>Observação</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      for (let m = 0; m < 12; m++) {
+        const vk = vkey(c.id, vncYear, m); const d = DB.vnc[vk] || { venc:'', rel:false, pago:false, obs:'' };
+        const isPast = new Date(vncYear, m+1, 0) < new Date();
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><span class="vnc-month" style="${isPast?'color:var(--text-tertiary)':''}">${MONTHS_PT[m]}</span></td>
+          <td><input class="vnc-date-inp" type="date" value="${d.venc||''}" onchange="vncSave('${vk}','venc',this.value)"></td>
+          <td><label class="vnc-cb-label"><input type="checkbox" class="vnc-cb" ${d.rel?'checked':''} onchange="vncSave('${vk}','rel',this.checked)"><span class="vnc-pill ${d.rel?'pill-ok':'pill-no'}">${d.rel?'Enviado':'Pendente'}</span></label></td>
+          <td><label class="vnc-cb-label"><input type="checkbox" class="vnc-cb" ${d.pago?'checked':''} onchange="vncSave('${vk}','pago',this.checked)"><span class="vnc-pill ${d.pago?'pill-ok':'pill-warn'}">${d.pago?'Pago':'Aguardando'}</span></label></td>
+          <td><input class="vnc-obs" type="text" value="${d.obs||''}" placeholder="Obs..." onchange="vncSave('${vk}','obs',this.value)"></td>`;
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody); wrap.appendChild(table); card.appendChild(wrap);
+    }
+    body.appendChild(card);
+  });
+}
+function vncSave(vk, field, val) {
+  if (!DB.vnc[vk]) DB.vnc[vk] = { venc:'', rel:false, pago:false, obs:'' };
+  DB.vnc[vk][field] = val; saveDB(); renderVnc();
+}
+
+/* ── CLIENTES ── */
+function renderClients() {
+  const grid = document.getElementById('clients-grid'); grid.innerHTML = '';
+  DB.clients.forEach(c => {
+    const col = getColor(c.colorId);
+    const card = document.createElement('div'); card.className = 'client-card';
+    card.innerHTML = `<div class="client-color-bar" style="background:${col.hex}"></div><div class="client-info"><div class="client-name">${c.name}</div><div class="client-freq">${c.freq}</div></div><span class="client-del" onclick="removeClient('${c.id}')">×</span>`;
+    grid.appendChild(card);
+  });
+  const sw = document.getElementById('nc-swatches'); sw.innerHTML = '';
+  COLOR_PALETTE.forEach(col => {
+    const s = document.createElement('div'); s.className = 'swatch' + (col.id === newClientColorId ? ' sel' : '');
+    s.style.background = col.hex; s.title = col.id;
+    s.onclick = () => { newClientColorId = col.id; renderClients(); };
+    sw.appendChild(s);
+  });
+}
+function addClient() {
+  const nameInp = document.getElementById('nc-name'); const freqInp = document.getElementById('nc-freq');
+  const name = nameInp.value.trim(); if (!name) return;
+  DB.clients.push({ id: 'c' + Date.now(), name, colorId: newClientColorId, freq: freqInp.value });
+  saveDB(); nameInp.value = ''; renderClients(); renderCal(); buildReportClientSelect();
+}
+function removeClient(id) {
+  if (!confirm('Remover este cliente?')) return;
+  DB.clients = DB.clients.filter(c => c.id !== id);
+  saveDB(); renderClients(); renderCal(); buildReportClientSelect();
+}
+
+/* ── REPORTS ── */
+function buildReportClientSelect() {
+  const sel = document.getElementById('rep-client'); if (!sel) return;
+  sel.innerHTML = '<option value="">Selecionar cliente</option>' + DB.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function saveReport() {
+  const clientId = document.getElementById('rep-client').value;
+  if (!clientId) { alert('Selecione um cliente.'); return; }
+  const month = parseInt(document.getElementById('rep-month').value);
+  const year = parseInt(document.getElementById('rep-year').value);
+  const metrics = {
+    alcance: parseFloat(document.getElementById('m-alcance').value) || 0,
+    impressoes: parseFloat(document.getElementById('m-impressoes').value) || 0,
+    seguidores: parseFloat(document.getElementById('m-seguidores').value) || 0,
+    engajamento: parseFloat(document.getElementById('m-engajamento').value) || 0,
+    posts: parseFloat(document.getElementById('m-posts').value) || 0,
+    obs: document.getElementById('m-obs').value.trim(),
+  };
+  const id = 'r' + Date.now();
+  if (!DB.reports) DB.reports = [];
+  const existing = DB.reports.findIndex(r => r.clientId === clientId && r.month === month && r.year === year);
+  if (existing >= 0) DB.reports[existing] = { id, clientId, month, year, metrics };
+  else DB.reports.push({ id, clientId, month, year, metrics });
+  saveDB(); renderReportHistory(); renderReportCharts();
+  ['m-alcance','m-impressoes','m-seguidores','m-engajamento','m-posts','m-obs'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  alert('Relatório salvo!');
+}
+
+function renderReportHistory() {
+  const hist = document.getElementById('rep-history'); if (!hist) return;
+  if (!DB.reports || !DB.reports.length) { hist.innerHTML = ''; return; }
+  hist.innerHTML = `<div class="report-history-title">Histórico de relatórios</div>`;
+  const sorted = [...DB.reports].sort((a,b) => b.year !== a.year ? b.year - a.year : b.month - a.month);
+  sorted.forEach(r => {
+    const client = DB.clients.find(c => c.id === r.clientId);
+    if (!client) return;
+    const col = getColor(client.colorId);
+    hist.innerHTML += `<div class="report-row">
+      <div class="leg-dot" style="background:${col.bg};border:1px solid ${col.border};width:10px;height:10px;border-radius:3px;flex-shrink:0"></div>
+      <span style="font-weight:600;font-size:13px">${client.name}</span>
+      <span style="font-size:12px;color:var(--text-secondary)">${MONTHS_S[r.month]}/${r.year}</span>
+      <span style="font-size:11px;color:var(--text-tertiary)">Alcance: ${r.metrics.alcance.toLocaleString()} · Posts: ${r.metrics.posts} · Eng: ${r.metrics.engajamento}%</span>
+      <button class="btn btn-sm" onclick="loadReport('${r.id}')">Ver</button>
+      <button class="btn btn-sm" style="color:#EF4444;border-color:#FECACA" onclick="deleteReport('${r.id}')">×</button>
+    </div>`;
+  });
+}
+
+function loadReport(id) {
+  const r = DB.reports.find(x => x.id === id); if (!r) return;
+  document.getElementById('rep-client').value = r.clientId;
+  document.getElementById('rep-month').value = r.month;
+  document.getElementById('rep-year').value = r.year;
+  document.getElementById('m-alcance').value = r.metrics.alcance;
+  document.getElementById('m-impressoes').value = r.metrics.impressoes;
+  document.getElementById('m-seguidores').value = r.metrics.seguidores;
+  document.getElementById('m-engajamento').value = r.metrics.engajamento;
+  document.getElementById('m-posts').value = r.metrics.posts;
+  document.getElementById('m-obs').value = r.metrics.obs || '';
+  renderReportCharts();
+}
+
+function deleteReport(id) {
+  if (!confirm('Excluir relatório?')) return;
+  DB.reports = DB.reports.filter(r => r.id !== id);
+  saveDB(); renderReportHistory();
+}
+
+function renderReportCharts() {
+  const clientId = document.getElementById('rep-client').value;
+  if (!clientId || !DB.reports) return;
+  const clientReports = DB.reports.filter(r => r.clientId === clientId)
+    .sort((a,b) => a.year !== b.year ? a.year - b.year : a.month - b.month);
+  if (!clientReports.length) { document.getElementById('rep-charts').style.display = 'none'; return; }
+  document.getElementById('rep-charts').style.display = 'grid';
+  const labels = clientReports.map(r => MONTHS_S[r.month] + '/' + r.year);
+  const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#2563EB';
+  Object.values(reportCharts).forEach(ch => ch.destroy());
+  reportCharts = {};
+  reportCharts.reach = new Chart(document.getElementById('chart-reach'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Alcance', data: clientReports.map(r => r.metrics.alcance), backgroundColor: accentColor + '99', borderColor: accentColor, borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Impressões', data: clientReports.map(r => r.metrics.impressoes), backgroundColor: accentColor + '44', borderColor: accentColor + '88', borderWidth: 1.5, borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { font: { family: "'DM Sans'" }, boxWidth: 10 } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.05)' } } } }
+  });
+  reportCharts.eng = new Chart(document.getElementById('chart-eng'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{ label: 'Engajamento %', data: clientReports.map(r => r.metrics.engajamento), borderColor: accentColor, backgroundColor: accentColor + '22', borderWidth: 2, fill: true, tension: 0.4, pointBackgroundColor: accentColor }]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { font: { family: "'DM Sans'" }, boxWidth: 10 } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.05)' } } } }
+  });
+}
+
+function exportReport() {
+  const clientId = document.getElementById('rep-client').value;
+  if (!clientId) { alert('Selecione um cliente primeiro.'); return; }
+  const client = DB.clients.find(c => c.id === clientId);
+  const month = parseInt(document.getElementById('rep-month').value);
+  const year = parseInt(document.getElementById('rep-year').value);
+  const win = window.open('', '_blank');
+  win.document.write(`<html><head><title>Relatório ${client?.name} ${MONTHS_PT[month]}/${year}</title>
+    <style>body{font-family:sans-serif;padding:40px;max-width:700px;margin:0 auto}h1{font-size:22px;margin-bottom:4px}h2{font-size:14px;color:#666;font-weight:400;margin-bottom:32px}table{width:100%;border-collapse:collapse}th{text-align:left;padding:8px 12px;background:#f5f5f5;font-size:12px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #ddd}td{padding:8px 12px;border-bottom:1px solid #eee;font-size:14px}.big{font-size:28px;font-weight:600;color:#2563EB}</style>
+    </head><body>
+    <h1>Relatório de Performance</h1>
+    <h2>${client?.name} · ${MONTHS_PT[month]} de ${year}</h2>
+    <table><tr><th>Métrica</th><th>Resultado</th></tr>
+    <tr><td>Alcance</td><td class="big">${(parseFloat(document.getElementById('m-alcance').value)||0).toLocaleString()}</td></tr>
+    <tr><td>Impressões</td><td class="big">${(parseFloat(document.getElementById('m-impressoes').value)||0).toLocaleString()}</td></tr>
+    <tr><td>Novos seguidores</td><td class="big">${(parseFloat(document.getElementById('m-seguidores').value)||0).toLocaleString()}</td></tr>
+    <tr><td>Taxa de engajamento</td><td class="big">${document.getElementById('m-engajamento').value||0}%</td></tr>
+    <tr><td>Posts publicados</td><td class="big">${document.getElementById('m-posts').value||0}</td></tr>
+    ${document.getElementById('m-obs').value?`<tr><td>Observações</td><td>${document.getElementById('m-obs').value}</td></tr>`:''}
+    </table>
+    <p style="margin-top:40px;font-size:11px;color:#999">Gerado por Detalhe MKT · ${new Date().toLocaleDateString('pt-BR')}</p>
+    <script>window.print();<\/script></body></html>`);
+  win.document.close();
+}
+
+/* ── INIT ── */
+curMonth.setDate(1);
+</script>
+</body>
+</html>
